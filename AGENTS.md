@@ -1,3 +1,4 @@
 - Personal pi tools package: make small, focused changes; avoid generic scaffolding.
 - Keep `README.md` files small, especially root-level `README.md`; change their text only when implementation changes, keeping colocated docs synchronized.
+- For imported or combined skills, describe when the skill should load and link each incorporated source in `README.md`. When faithful upstream text is requested, fetch and compare the source before claiming a match; distinguish exact copies from adaptations.
 - Validate all code changes with `bun fix`
