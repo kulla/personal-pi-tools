@@ -48,7 +48,7 @@ Adds a technical caveman-style prompt to every agent turn; explanations favor cl
 
 ## Skills
 
-### `/skill:software-design-brainstorming`
+### `/skill:brainstorming`
 
 Loads when comparing software architecture or implementation approaches before choosing a design. Explores distinct alternatives, weighs trade-offs, and recommends a fit; does not implement an already-decided solution.
 
