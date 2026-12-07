@@ -1,5 +1,5 @@
 ---
-name: software-design-brainstorming
+name: brainstorming
 description: Explore and compare fundamentally different software design and architecture alternatives before choosing an implementation. Use when brainstorming architecture, abstractions, data models, APIs, state management, component boundaries, refactoring strategies, or implementation approaches, or when evaluating competing technical designs. Not for executing an already-decided implementation.
 ---
 
@@ -21,15 +21,15 @@ Generate alternatives before evaluating, ranking, or selecting them. Aim for 4â€
 
 Explore these directions independently, adapting them to the problem:
 
-| Direction | Question |
-| --- | --- |
-| Minimalism | What is the simplest sufficient solution using existing primitives? |
-| Conventional | How would an established, idiomatic design solve this? |
-| Alternative abstraction | What changes if responsibilities, ownership, or component boundaries move? |
-| Alternative representation | What changes if the data model, state representation, or source of truth changes? |
-| Alternative mechanism | Can control flow, computation strategy, timing, or communication model change? |
-| Unconventional | Which assumption can be inverted to reveal a different viable solution? |
-| Problem elimination | Can the requirement be reframed, derived, removed, or satisfied without new machinery? |
+| Direction                  | Question                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| Minimalism                 | What is the simplest sufficient solution using existing primitives?                    |
+| Conventional               | How would an established, idiomatic design solve this?                                 |
+| Alternative abstraction    | What changes if responsibilities, ownership, or component boundaries move?             |
+| Alternative representation | What changes if the data model, state representation, or source of truth changes?      |
+| Alternative mechanism      | Can control flow, computation strategy, timing, or communication model change?         |
+| Unconventional             | Which assumption can be inverted to reveal a different viable solution?                |
+| Problem elimination        | Can the requirement be reframed, derived, removed, or satisfied without new machinery? |
 
 These are exploration lenses, not mandatory output categories. Include a baseline (existing design, no change, or minimal direct implementation) when feasible. Seek at least one credible alternative that challenges the initial framing or prevailing architecture. Do not force novelty when it adds no value.
 
