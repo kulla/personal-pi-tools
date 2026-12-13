@@ -30,12 +30,6 @@ Read the affected files. What design would you choose if the requirement had bee
 
 Remove obsolete code first, then establish foundations needed by later steps (CI, tests, shared types). Update all affected references, including types, docs, examples, and design rationale.
 
-## Separate independent writes before adding locks
-
-If actors publish independent facts, give each its own file, key, branch, or state directory and merge on read. Workers updating different fields in one `state.json` still share a write target.
-
-When an invariant requires shared mutation, enforce coordination with a single writer, sequential phases, a lock, or compare-and-swap. Instructions alone cannot prevent races.
-
 ## Make retries and crash recovery idempotent
 
 For each state change, compare observed state with the goal and apply only the difference. Never assume a previous run completed a step it intended to perform.
