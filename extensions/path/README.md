@@ -6,7 +6,9 @@ Loads files and directory listings referenced with `@path` before each agent tur
 
 ## Behavior
 
-- Supports multiple references and reads each path once per user prompt; skips extension-triggered custom-message runs.
+- Deduplicates paths per prompt; skips extension-triggered runs.
+- Skips unchanged paths already covered in active context by an attachment or a successful full `read`, `write`, or `ls`.
+- Refreshes after file edits or directory entry changes, not edits to a directory's existing children.
 - Loads paths concurrently while preserving reference order.
 - Uses Pi's built-in `read` tool for files, including truncation, image, and binary handling.
 - Lists immediate directory children, including hidden entries, without loading file contents or traversing subdirectories.
