@@ -1,69 +1,34 @@
 ---
 name: typescript-best-practices
-description: TypeScript type modeling, narrowing, and boundary validation best practices. Use when reading, writing, or reviewing .ts or .tsx files.
+description: Use when reading, writing, or reviewing TypeScript (.ts or .tsx) to model domain types, validate external data, and narrow values safely.
 license: MIT
 ---
 
 # TypeScript best practices
 
-Make illegal states unrepresentable, parse external data at boundaries, and derive types from authoritative schemas. Follow project conventions when applying these rules.
+Follow project conventions when applying these rules.
 
-## Discriminated unions
+## Validate at the boundary
 
-Model variants with a `kind` or `type` literal discriminant so impossible states can't be represented. No optional-field bags.
+- Treat external input as `unknown`, not `any`. Parse it once into a named domain type. Keep raw `Record<string, unknown>` values inside the parser; trust the parsed type downstream.
+- Prefer the repository's runtime schema library over hand-written property checks. Infer the domain type from the schema (e.g. `z.infer<typeof schema>`).
+- Brand interchangeable-looking primitives such as `AgentId` and `SessionId` with the project's `Branded` helper or an intersection like `string & { readonly __brand: "AgentId" }`. Establish the brand with a guard that verifies the domain rules (`input is AgentId`), never with `as`.
 
-## Branded types
+## Model valid states
 
-Brand primitives with `& { readonly __brand: "X" }` or `Branded<...>` so they can't be mixed up. Validate once at the boundary. A brand comes from a verifying type guard (`input is AgentId`), never from `as`.
+- When fields depend on the variant, use a union tagged by `kind` or `type` instead of one object with optional fields.
+- Use the simplest type that supports every required operation. Keep `T[]` if empty input is valid. If code needs `!`, a cast, or an “impossible” throw to access the first element, require `readonly [T, ...T[]]` and establish non-emptiness at the caller.
+- Encode relationships in the shape: store pairs as `[T, T][]` rather than a flat array of even length, or a range as a start plus a validated nonnegative duration.
+- Derive types from authoritative values and signatures with `typeof`, `Pick`, `Omit`, `Parameters`, `ReturnType`, or `Awaited` rather than duplicating declarations.
 
-## Constructive modeling
+## Narrow without guessing
 
-Build the shape so the illegal value can't be constructed. `[T, ...T[]]` for non-empty, `[T, T][]` for even length, `start` plus `duration` for a range. Not a runtime guard, not a wish for refinement types.
+- Prefer a discriminant switch for variants. For exhaustive switches, check the remaining value in `default` with `value satisfies never;` so adding a variant breaks compilation.
+- Use `in` for property presence, `typeof` for primitives, and `instanceof` for class instances. Presence alone doesn't validate a property's value.
+- Name custom guards `isX` or `hasX`. Verify both branches of the predicate: a check for positive numbers cannot claim `x is number`, because `false` would incorrectly exclude zero and negative numbers.
+- Use `satisfies` to check a literal against a type without replacing its inferred type. It performs no runtime validation. Use an `as` assertion only after validation and only if TypeScript can't infer the proven fact.
 
-## Simplest total type
+## APIs and diagnostics
 
-Keep `T[]` while every operation on it stays total. Strengthen to `NonEmpty<T>` only where the loose type forces `!`, a cast, or a "should never happen" throw.
-
-## `unknown` over `any`
-
-External data is `unknown`.
-
-## Schemas before guards
-
-Before hand-writing a property-by-property type guard, use the repository's runtime schema library and infer the type from the schema, such as `z.infer`.
-
-## No `as` casts
-
-Every `as` is a runtime crash waiting. Cast only after validation.
-
-## Narrowing hierarchy
-
-Discriminant switch > `in` operator > `typeof`/`instanceof` > user-defined type guard > `as`.
-
-## Type guards
-
-Must verify the claim. A lying guard is worse than `as` because the bug hides behind a name that says it's safe. Name them `isX` or `hasX`.
-
-## Exhaustiveness
-
-Inline `const _exhaustive: never = x;` in default arms so the compiler errors when a new variant is added.
-
-## `satisfies` over `as`
-
-Validates the value without widening literal types.
-
-## Boundary validation
-
-Parse where data crosses in, into a named domain type. `Record<string, unknown>` (however spelled) stops at that parse. Trust types inside; avoid redundant validation deeper in call chains.
-
-## Schema-derived types
-
-Reach for `Pick`/`Omit`/`Parameters`/`ReturnType`/`Awaited`/`typeof` before declaring a new interface.
-
-## Object args
-
-Pass objects, not positional, so argument order is self-documenting. Skip on hot paths (per-frame render, tokenizers, parsers).
-
-## Structured telemetry
-
-Prefer structured logger diagnostics with enough context to debug from an id. No `console.log` in shipped code.
+- Prefer named object arguments over positional arguments. Skip argument objects on hot paths such as render loops and tokenizers.
+- Use the project's structured logger with enough context to trace a failure by ID. Don't ship `console.log` diagnostics.
