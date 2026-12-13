@@ -1,38 +1,48 @@
 ---
 name: writing-tests
-description: Apply when writing, reviewing or changing unit, integration, and end-to-end tests. Assert observable behavior rather than implementation details.
+description: Use when writing, changing, or reviewing unit, integration, or end-to-end tests. Check that tests catch regressions in observable behavior and survive internal refactors.
 license: MIT
 ---
 
 # Writing Tests
 
-## Test Behavior, Not Implementation
+## Choose the test boundary
 
-A test is a claim about what users of the code can observe through its interface: return values, errors, state they can read back, and effects on outside systems. Private helpers, internal call order, and intermediate data are implementation.
+Exercise the public interface with a concrete input. Assert what callers can
+observe: a return value, an error, state they can read back, or an external
+side effect. For example, assert that checkout sends one charge request for
+the correct amount, not that it calls a particular request builder.
 
-Judge each test against two imagined edits:
+In unit tests, cover decisions the unit owns. If checkout delegates discount
+calculation, test that checkout charges the discounted total. Test the full
+matrix of discount rules where those rules live. Move or merge unique cases
+into the owning module’s tests and remove duplicates. Use integration or
+end-to-end tests for behavior that spans modules.
 
-- **Break the behavior** (a wrong value, a skipped or doubled effect). If the test still passes, it proves nothing. The usual causes are a loose assertion, an expected value computed by the code under test, and an assertion on data the test built itself.
-- **Change the internals** and keep every observable result. If the test fails, it is pinned to the implementation.
+## Check each test against two imagined changes
 
-Keep a test that catches the first edit and survives the second. Rewrite or delete the rest. Drive the code through its public interface with a concrete input, and derive the expected value from the requirement. What an external service receives is behavior. A call to an internal helper is not. Pair "this never happens" with a case where it does happen. Assert the error type that callers branch on, not the message.
+1. **Break the claimed behavior.** Would the test fail if the result were
+   wrong or an effect were skipped or doubled? If not, strengthen the assertion.
+   Derive expected values from the requirement without reproducing production
+   logic. Check the actual outcome, not just the data the test set up.
+2. **Refactor without changing behavior.** Would the test still pass if a
+   helper were inlined or internal steps reordered? If not, replace assertions
+   about those steps with assertions about the outcome.
 
-## Test Behavior Where It Belongs
+For a conditional effect, cover both sides. “No receipt after a declined
+payment” passes even if the system never sends receipts. Pair it with
+“exactly one receipt after an approved payment.”
 
-A unit test should assert only behavior owned by the function or module under test. Do not repeat tests for a dependency's behavior just because the unit calls it. Delete redundant tests; move unique cases to the owning module's tests or merge them with existing cases there. Keep unit tests concise. Integration and end-to-end tests may verify behavior across modules.
+For errors, assert the type or code callers branch on. Check exact wording
+only when the wording itself is part of the contract.
 
-## Other principles
+## Keep tests easy to read and run independently
 
-- **Scope:** Test one logical behavior per test. Multiple assertions
-  are acceptable when verifying the same behavior.
-- **Isolation:** Never depend on shared mutable state, other tests,
-  or execution order.
-- **Mocking:** Prefer real dependencies when practical. Mock only
-  when necessary for isolation or determinism.
-- **Structure:** Follow Arrange–Act–Assert. Separate phases with
-  blank lines rather than redundant comments.
-- **Readability:** Name tests by scenario and expected behavior.
-  Keep relevant inputs and expected outputs explicit.
-- **Simplicity:** Prefer duplication over unnecessary abstractions.
-  Avoid branching, complex calculations, and reproducing production
-  logic to derive expected results.
+- Name the scenario and expected outcome. Cover one behavior per test,
+  using multiple assertions when they describe that behavior.
+- Separate Arrange, Act, and Assert with blank lines rather than comments.
+  Keep relevant inputs and expected results visible. Prefer a little
+  duplication to helpers that hide the scenario or introduce branching.
+- Make each test independent of execution order and shared mutable state.
+  Prefer real dependencies. Use test doubles only when needed for isolation
+  or determinism.
