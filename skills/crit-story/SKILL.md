@@ -12,7 +12,7 @@ generic review, PR, or diff-review requests.
 
 Primary path: author in-session with `--guide` / `--prep` / `--story-file`
 (do **not** run bare `crit story`, which spends `agent_cmd` tokens), then run
-bare `crit` to listen for Finish Review.
+`CRIT_PORT=10000 crit` to listen for Finish Review.
 
 ## Step 1: Fetch the guide
 
@@ -47,7 +47,7 @@ temp file, e.g. `/tmp/crit-story.json`. Do not include `version`,
 ## Step 4: Ingest
 
 ```bash
-crit story --story-file /tmp/crit-story.json
+CRIT_PORT=10000 crit story --story-file /tmp/crit-story.json
 ```
 
 Exit 0 means the story was saved (crit opens the browser to show it). **Then continue to Step 5** — do not stop after ingest. Exit 1
@@ -69,14 +69,14 @@ printed to stdout as JSON on every attempt, success or failure. If rejected:
 Story ingest opens the review UI and exits — it does **not** wait for the human. Run `crit` in the foreground and block until it exits:
 
 ```bash
-crit
+CRIT_PORT=10000 crit
 ```
 
 `crit` reconnects to the story session's daemon (already started by ingest) and blocks until the user clicks "Finish Review".
 
 If ingest printed a review URL, relay it verbatim:
 
-> **"Crit is open at http://localhost:<port>. Leave inline comments on the diff, then click Finish Review."**
+> **"Crit is open at http://localhost:10000. Leave inline comments on the diff, then click Finish Review."**
 
 **Do NOT proceed until `crit` completes.** Do NOT ask the user to type anything. Do NOT read the review file early. Wait for the foreground command to finish — that is how you know the human is done reviewing.
 
@@ -87,6 +87,7 @@ When `crit` completes, read **stdout** and follow its instructions. Check **stde
 If the finish prompt says the review is approved / `"approved": true`, tell the user no changes were requested and stop.
 
 When a comment has `quote`, `anchor`, or `drifted`:
+
 - `quote`: the specific text the reviewer selected — focus your changes on the quoted text rather than the entire line range
 - `anchor`: use it to locate the current position of the content; line numbers may be stale after edits
 - `drifted: true`: original content was removed or heavily rewritten — line numbers are approximate at best
@@ -126,7 +127,7 @@ crit comment --json --file /tmp/replies.json --author 'Pi'
 
 **CRITICAL — you MUST run this step. Do NOT skip it. Do NOT proceed without it.**
 
-The finish prompt on stdout includes the command to run again — use it to start a new round.
+The finish prompt on stdout includes the command to run again — prefix it with `CRIT_PORT=10000` to start a new round.
 
 On subsequent calls, `crit` automatically signals round-complete first, then blocks until the next "Finish Review" click.
 

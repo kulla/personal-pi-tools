@@ -13,32 +13,33 @@ Review and revise code changes, plans, live pages (running dev servers, staging 
 
 ## Step 1: Pass arguments to `crit`
 
-The CLI auto-detects the review mode from its arguments. **Do not ask the user which mode to use.** Pass arguments through:
+The CLI auto-detects the review mode from its arguments. **Do not ask the user which mode to use.** Set `CRIT_PORT=10000` for each launch or reconnect, and pass review arguments through:
 
+```bash
+CRIT_PORT=10000 crit <arguments>             # file, dir, URL, .html — CLI auto-detects mode
+CRIT_PORT=10000 crit --pr <num|url>           # GitHub PR (range mode)
+CRIT_PORT=10000 crit --mr <iid|url>           # GitLab MR (range mode)
+CRIT_PORT=10000 crit --range <base>..<head>   # commit range (range mode)
+CRIT_PORT=10000 crit                         # no args → branch diff
 ```
-crit <arguments>               # file, dir, URL, .html — CLI auto-detects mode
-crit --pr <num|url>            # GitHub PR (range mode)
-crit --mr <iid|url>            # GitLab MR (range mode)
-crit --range <base>..<head>    # commit range (range mode)
-crit                           # no args → branch diff
-```
+
 If no arguments, check conversation context:
 
-1. A plan file was written earlier in this conversation → `crit <plan-file>`
-2. Otherwise → bare `crit` (branch diff)
+1. A plan file was written earlier in this conversation → `CRIT_PORT=10000 crit <plan-file>`
+2. Otherwise → `CRIT_PORT=10000 crit` (branch diff)
 
 If the user wants to open the review from another device — e.g. a phone over Tailscale:
 
-Keep crit on loopback and reverse-proxy in. Same Step 1 args still apply (file, bare `crit`, etc.):
+Keep crit on loopback and reverse-proxy in. Same Step 1 args still apply:
 
 ```bash
-crit --public-url "https://<machine>.ts.net" --allow-unauthenticated-network --no-open [args…]
-# then: tailscale serve --bg --https=443 http://127.0.0.1:<port>
+CRIT_PORT=10000 crit --public-url "https://<machine>.ts.net" --allow-unauthenticated-network --no-open [args…]
+# then: tailscale serve --bg --https=443 http://127.0.0.1:10000
 ```
 
 - `--public-url` only changes the URL crit prints — it does **not** expose the server.
 - `--allow-unauthenticated-network` is required with `--public-url` (even on loopback) and with any non-loopback `--host`. Crit has no auth: anyone who can reach the URL can read the repo and post comments that may trigger agents. Confirm the user wants that blast radius.
-- **Do not bind `--host` to a Tailscale/LAN IP** — proxy with `tailscale serve` (or an SSH tunnel). Get `<port>` from crit's startup output, or fix it with `-p`. Relay the URL crit prints (the public one), not localhost.
+- **Do not bind `--host` to a Tailscale/LAN IP** — proxy with `tailscale serve` (or an SSH tunnel). Relay the URL crit prints (the public one), not localhost.
 
 ## Step 2: Launch crit and block until review completes
 
@@ -47,15 +48,15 @@ crit --public-url "https://<machine>.ts.net" --allow-unauthenticated-network --n
 Run `crit` in the foreground and block until it exits:
 
 ```bash
-crit <plan-file>   # specific file
-crit               # git mode
+CRIT_PORT=10000 crit <plan-file>   # specific file
+CRIT_PORT=10000 crit               # git mode
 ```
 
 If a crit server is already running from earlier in this conversation, `crit` automatically connects to it. Starting from scratch, it spawns the daemon, opens the browser, and blocks until the user clicks "Finish Review".
 
-`crit` prints the review URL on startup (e.g. `Started crit daemon at http://localhost:<port>`). Relay it verbatim:
+`crit` prints the review URL on startup (e.g. `Started crit daemon at http://localhost:10000`). Relay it verbatim:
 
-> **"Crit is open at http://localhost:<port>. Leave inline comments, then click Finish Review."**
+> **"Crit is open at http://localhost:10000. Leave inline comments, then click Finish Review."**
 
 **Do NOT proceed until `crit` completes.** Do NOT ask the user to type anything. Do NOT read the review file early. Wait for the foreground command to finish — that is how you know the human is done reviewing.
 
@@ -64,6 +65,7 @@ If a crit server is already running from earlier in this conversation, `crit` au
 When `crit` completes, read **stdout** and follow its instructions. Check **stderr** for `approved: true` or `approved: false`.
 
 When a comment has `quote`, `anchor`, or `drifted`:
+
 - `quote`: the specific text the reviewer selected — focus your changes on the quoted text rather than the entire line range
 - `anchor`: use it to locate the current position of the content; line numbers may be stale after edits
 - `drifted: true`: original content was removed or heavily rewritten — line numbers are approximate at best
@@ -103,7 +105,7 @@ crit comment --json --file /tmp/replies.json --author 'Pi'
 
 **CRITICAL — you MUST run this step. Do NOT skip it. Do NOT proceed without it.**
 
-The finish prompt on stdout includes the command to run again — use it to start a new round.
+The finish prompt on stdout includes the command to run again — prefix it with `CRIT_PORT=10000` to start a new round.
 
 On subsequent calls, `crit` automatically signals round-complete first, then blocks until the next "Finish Review" click.
 
