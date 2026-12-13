@@ -1,27 +1,26 @@
 ---
 name: design-user-experience
-description: Design user-centered products, interfaces, and APIs. Use when making product, UX, or feature-scope tradeoffs, or choosing among novel UI interactions or architectural approaches without a codebase precedent.
+description: Evaluate product scope, interfaces, and APIs from the user's perspective. Use for UX tradeoffs, decisions that depend on how a workflow feels, or UI and architecture choices without a codebase precedent.
 license: MIT
 ---
 
 # Design User Experience
 
-## Experience First
+## Prioritize the core workflow
 
-When implementation convenience conflicts with user delight, choose delight.
+Identify who uses the result and what they need to accomplish. Give maintainers the same consideration as end users and API consumers. Explain tradeoffs in terms of what each person will have to do.
 
-- Every feature, control, and option must be justified
-- Ship less, ship better (polished experience with three features beats rough one with ten)
-- Prototype before committing (design decisions are cheaper in throwaway HTML than production code)
-- Get the details right (transitions, alignment, spacing, feedback, error states)
-- Tighten the core loop (every feature should serve the central workflow or get out of the way)
+Choose the better experience over implementation convenience. Technical foundations determine what to build first, not which experience to aim for.
 
-The user is whoever consumes the work. For a UI that is the end user. For a library or an internal API it is the colleague who imports it. The engineer who maintains the code next is a user too. Weigh their experience the same way, and explain impact from their perspective.
+Justify each feature, control, and option by how it supports the core workflow. Cut scope before sacrificing polish, including feedback, error states, transitions, alignment, and spacing.
 
-Foundations should serve the experience. Foundational thinking governs the _sequence_ of work. This principle governs the _target_.
+## Prototype before committing
 
-## Exhaust the Design Space
+Use a cheap, disposable prototype to test a design before investing in production code.
 
-Apply when facing a novel UI interaction or architectural decision with no precedent in the codebase. Build 2-3 competing prototypes and compare side by side before committing.
+Build **2–3 distinct prototypes** and compare them side by side when:
 
-It also applies to product design decisions where user experience depends on feel, not logic.
+- A UI interaction or architectural decision has no precedent in the codebase.
+- A product decision depends on how the experience feels, even if a precedent exists.
+
+Try the same task in each version. For a UI, this might mean completing a workflow in throwaway HTML. For an API or architecture, try writing the same caller or making the same change in each design.
