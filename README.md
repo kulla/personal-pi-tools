@@ -48,6 +48,10 @@ Adds a technical caveman-style prompt to every agent turn; explanations favor cl
 
 ## Skills
 
+### `/skill:skill-authoring`
+
+Creates, refactors, updates, or reviews agent skills for clarity, reliability, portability, and token efficiency. Loads when working on `SKILL.md` files.
+
 ### `/skill:brainstorming`
 
 Loads when comparing software architecture or implementation approaches before choosing a design. Explores distinct alternatives, weighs trade-offs, and recommends a fit; does not implement an already-decided solution.
