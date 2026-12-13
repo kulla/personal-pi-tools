@@ -2,7 +2,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent"
 
 export default function (pi: ExtensionAPI) {
   for (const [command, modelId, thinkingLevel] of [
-    ["luna", "gpt-6-luna", "medium"],
+    ["luna", "gpt-6-luna", "low"],
     ["terra", "gpt-6.1-terra", "medium"],
     ["sol", "gpt-6.2-sol", "medium"],
     ["astra", "gpt-6.3-astra", "high"],
