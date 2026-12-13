@@ -60,10 +60,6 @@ Loads when comparing software architecture or implementation approaches before c
 
 Stress-tests plans and decisions with focused questions, research, and trade-off analysis.
 
-### `/code-simplification`
-
-Clarifies code while preserving behavior.
-
 ### `/skill:minimal-implementation`
 
 Finds the smallest safe solution by reusing existing code and avoiding needless complexity.
@@ -105,4 +101,3 @@ Writes unit, integration, and end-to-end tests that verify observable behavior r
   - [Experience First](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-experience-first/SKILL.md)
   - [Exhaust the Design Space](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-exhaust-the-design-space/SKILL.md)
 - `/skill:writing-tests` (Test Behavior, Not Implementation): [cursor/plugins](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-test-behavior-not-implementation/SKILL.md) — MIT
-- `/code-simplification`: [getsentry/skills](https://github.com/getsentry/skills/blob/main/skills/code-simplifier/SKILL.md) — based on [Anthropic's code-simplifier agent](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/code-simplifier/agents/code-simplifier.md)
