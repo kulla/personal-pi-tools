@@ -1,9 +1,10 @@
 ---
 name: minimal-implementation
 description: >
-  Find the simplest change that meets the requirements. Use when implementing
-  features, fixing bugs, refactoring, or reviewing code, especially when
-  existing tools could replace custom code or mutable state is hard to trace.
+  Find the simplest implementation that meets requirements and simplify
+  existing code without changing behavior. Use for feature implementation,
+  bug fixes, refactoring, code cleanup, readability improvements, and code
+  reviews.
 license: MIT
 ---
 
@@ -14,10 +15,16 @@ before brevity. Propose scope reductions rather than silently dropping requireme
 
 ## Establish what must hold
 
+Follow project instructions and established conventions in neighboring code.
 Read enough surrounding code, callers, and tests to identify affected contracts
 and failure modes. Follow evidence beyond the initial scope, but keep unrelated
 cleanup out of the change. Ask when ambiguity affects correctness, safety, or
 irreversible work. Otherwise state a reasonable assumption and proceed.
+
+For cleanup without an explicit scope, focus on recently changed code.
+When refactoring or cleaning up, preserve observable behavior, including
+outputs, errors, side effects, evaluation order, and edge cases. If equivalence
+is uncertain, verify it first or leave the code unchanged.
 
 For bugs, trace the failing path to the code responsible for enforcing the
 violated invariant. If one caller breaks a shared helper's contract, fix that
@@ -43,12 +50,14 @@ Add abstractions, configuration, parsers, and guards only for current needs,
 including framework contracts. Preserve trust-boundary validation, error handling
 that prevents data loss, and configuration or calibration needed in production.
 
-## Make data flow easy to trace
+## Make code easy to understand
 
 A reader should be able to tell where a value comes from and what can change it.
 
-- Inline wrappers and pass-through adapters that add no useful boundary. A single
-  caller alone isn't a reason to inline.
+- Prefer explicit control flow over dense expressions and nested conditionals.
+  Name non-obvious decisions by their intent.
+- Inline wrappers and pass-through adapters that add no useful boundary. Keep
+  abstractions that clarify intent or separate concerns, even with one caller.
 - Prefer return values to mutation. Keep state as local as its lifetime allows:
   local variables before fields, fields before module state, module state before globals.
 - Derive values instead of synchronizing copies. Make each decision once and
@@ -66,5 +75,6 @@ and confirm it fails before the fix and passes afterward. Without a test setup,
 use the smallest suitable runnable check rather than introducing a framework.
 
 For edits, summarize changes, verification, and anything unverified. For reviews,
-lead with findings. For code requests, provide the code. Explain skipped work,
-trade-offs, and when to revisit known limits only when relevant.
+lead with concrete findings and don't edit unless asked. For code requests,
+provide the code. Explain skipped work, trade-offs, and when to revisit known
+limits only when relevant.
