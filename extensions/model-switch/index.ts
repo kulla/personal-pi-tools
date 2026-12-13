@@ -2,9 +2,9 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent"
 
 export default function (pi: ExtensionAPI) {
   for (const [command, modelId, thinkingLevel] of [
-    ["luna", "gpt-6-luna", "high"],
-    ["sol", "gpt-6-sol", "high"],
-    ["astra", "gpt-6-astra", "high"],
+    ["luna", "gpt-6-luna", "medium"],
+    ["sol", "gpt-6.2-sol", "medium"],
+    ["astra", "gpt-6.3-astra", "high"],
   ] as const) {
     const provider = "openai"
     const modelRef = `${provider}/${modelId}`
