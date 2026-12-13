@@ -1,37 +1,41 @@
 ---
 name: grill-me
-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking.
+description: Interview the user in rounds when they want to stress-test a plan, decision, or idea through pointed questions.
 license: MIT
 ---
 
-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it. Use the user's stated goal and boundaries as scope. If unclear, resolve scope before detailed design questions; do not expand into speculative branches without agreement.
+Use the user's goal and boundaries to set scope. Clarify them before asking detailed questions. Get agreement before exploring speculative branches.
 
-Challenge unsupported assumptions, contradictions, and consequential failure modes. Give each recommendation a brief rationale and its main trade-off.
+Map which decisions depend on others. Challenge unsupported assumptions, expose contradictions, and probe consequential failure modes. **You investigate facts; the user makes decisions.**
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+## Run each round
 
-Format a round like so:
+Ask **every ready question** in one round. A question is ready when the decisions it depends on are settled and the necessary facts are available. If it depends on another answer in this round, save it for a later round.
+
+Number questions and separate them with `---`. Phrase each so “yes” accepts the recommendation:
 
 ```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+❓ **Q1** - **<title>**: <question, with options if useful>
 
-➡️ <your recommended answer>
-
----
-
-❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
-
-➡️ <your recommended answer>
+➡️ <recommended answer, brief rationale, and main trade-off>
 ```
 
-Word each question so "yes" accepts your recommended answer.
+Wait for the user's answers, then reassess which questions are ready:
 
-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+- Keep unanswered or ambiguous questions open. Silence is not acceptance.
+- When an answer changes, revisit the decisions affected by it.
+- A deferral does not settle a prerequisite. Resolve it before continuing that branch, or ask the user to explicitly defer the dependent decisions too.
 
-Unanswered or ambiguous questions remain open; silence never accepts a recommendation. When an earlier answer changes, revisit downstream decisions affected by that change. A deferred decision does not satisfy downstream prerequisites: explicitly defer affected downstream decisions with the user, or resolve the prerequisite before continuing those branches.
+## Research throughout
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window if available; otherwise investigate with the tools you have. Don't ask the user for anything you could look up yourself. If exploration runs in the background, don't block on it: only questions downstream of it wait for the result; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
+Never ask the user for facts you can verify. Delegate lookups to a sub-agent with fresh context when available; otherwise use your own tools.
 
-If a necessary fact cannot be verified with available access, state what remains unknown and why. Ask the user for missing information or an explicit decision to proceed under a stated assumption or defer affected decisions. An empty frontier with unresolved research is blocked, not finished: wait for running research or surface the blockage.
+While research runs, ask all independent questions now. If only research-dependent questions remain, wait for results rather than ending the interview.
 
-End the interview when every in-scope decision is resolved or explicitly deferred by the user. Summarize the decisions, deferrals, and remaining risks, then ask the user to confirm shared understanding. Research is allowed throughout; do not implement the plan before confirmation. Confirmation closes the interview, but implementation also requires a user request or existing explicit authorization.
+If you cannot verify a required fact, explain what's unknown and why. Ask the user to supply the missing information, explicitly accept a stated assumption, or defer the affected decisions.
+
+## Confirm shared understanding
+
+Once the user has resolved or explicitly deferred every in-scope decision, summarize decisions, deferrals, and remaining risks. Ask the user to confirm the summary.
+
+Confirmation closes the interview but does not authorize implementation. Implement only after confirmation and a user request or explicit authorization, which may have been given earlier.
