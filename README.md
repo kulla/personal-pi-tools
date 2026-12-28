@@ -20,7 +20,7 @@ Switches to `openai-codex/gpt-6-luna` or `openai-codex/gpt-6.1-sol` while preser
 
 ### /usage
 
-Shows remaining ChatGPT Codex quota and reset times. Thanks to Samarth Saxena, whose [pi-lean-usage](https://github.com/awesamarth/pi-lean-usage) was the basis for this implementation.
+Shows remaining ChatGPT Codex quota and reset times.
 
 ### /commit
 
@@ -105,3 +105,4 @@ Writes unit, integration, and end-to-end tests that verify observable behavior r
   - [Experience First](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-experience-first/SKILL.md)
   - [Exhaust the Design Space](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-exhaust-the-design-space/SKILL.md)
 - `/skill:writing-tests` (Test Behavior, Not Implementation): [cursor/plugins](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-test-behavior-not-implementation/SKILL.md) — MIT
+- `/usage`: Adapted from [pi-lean-usage](https://github.com/awesamarth/pi-lean-usage) by Samarth Saxena — MIT
