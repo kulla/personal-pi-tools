@@ -18,6 +18,10 @@ Rings the terminal bell when an agent run settles and Pi is ready for input.
 
 Switches to `openai-codex/gpt-6-luna` or `openai-codex/gpt-6.1-sol` while preserving conversation history. Uses existing Pi model registration and authentication.
 
+### /usage
+
+Shows remaining ChatGPT Codex quota and reset times. Thanks to Samarth Saxena, whose [pi-lean-usage](https://github.com/awesamarth/pi-lean-usage) was the basis for this implementation.
+
 ### /commit
 
 Generates a conventional commit message from the current pi session and git diff, opens it in an editor for review, then stages all changes and commits with the accepted message.
