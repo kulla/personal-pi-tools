@@ -64,14 +64,6 @@ Finds the smallest safe solution by reusing existing code and avoiding needless 
 
 Applies TypeScript type modeling, narrowing, and boundary validation practices.
 
-### `/skill:design-robust-systems`
-
-Designs data models, boundaries, and state-changing operations for new or evolving systems.
-
-### `/skill:design-user-experience`
-
-Prioritizes user experience and compares prototypes before committing to novel designs.
-
 ### `/skill:writing-tests`
 
 Writes unit, integration, and end-to-end tests that verify observable behavior rather than implementation details.
@@ -85,16 +77,5 @@ Writes unit, integration, and end-to-end tests that verify observable behavior r
   - [Laziness Protocol](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-laziness-protocol/SKILL.md)
   - [Minimize Reader Load](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-minimize-reader-load/SKILL.md)
 - `/skill:typescript-best-practices`: [cursor/plugins](https://github.com/cursor/plugins/blob/main/pstack/skills/typescript-best-practices/SKILL.md) — MIT
-- `/skill:design-robust-systems`: [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack/skills) — MIT; combines:
-  - [Foundational Thinking](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-foundational-thinking/SKILL.md)
-  - [Model the Domain](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-model-the-domain/SKILL.md)
-  - [Type System Discipline](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-type-system-discipline/SKILL.md)
-  - [Boundary Discipline](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-boundary-discipline/SKILL.md)
-  - [Redesign From First Principles](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-redesign-from-first-principles/SKILL.md)
-  - [Separate Before Serializing Shared State](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-separate-before-serializing-shared-state/SKILL.md)
-  - [Make Operations Idempotent](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-make-operations-idempotent/SKILL.md)
-- `/skill:design-user-experience`: [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack/skills) — MIT; combines:
-  - [Experience First](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-experience-first/SKILL.md)
-  - [Exhaust the Design Space](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-exhaust-the-design-space/SKILL.md)
 - `/skill:writing-tests` (Test Behavior, Not Implementation): [cursor/plugins](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-test-behavior-not-implementation/SKILL.md) — MIT
 - `/usage`: Adapted from [pi-lean-usage](https://github.com/awesamarth/pi-lean-usage) by Samarth Saxena — MIT
