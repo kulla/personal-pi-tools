@@ -1,6 +1,7 @@
 import { readFile, stat } from "node:fs/promises"
 import { join } from "node:path"
 
+import { contentText } from "@earendil-works/pi-ai"
 import type {
   ExtensionAPI,
   ExtensionCommandContext,
@@ -88,12 +89,7 @@ async function generateCommitMessage(
       )
       .result()
     if (response.stopReason === "error" || response.stopReason === "aborted") return null
-    const commitMessage = normalizeOneLine(
-      response.content
-        .filter(isTextBlock)
-        .map((part) => part.text)
-        .join("\n"),
-    )
+    const commitMessage = normalizeOneLine(contentText(response.content.filter(isTextBlock)))
     if (!commitMessage || isContextNotEnough(commitMessage)) continue
 
     return {
