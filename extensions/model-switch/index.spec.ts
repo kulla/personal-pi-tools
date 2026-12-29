@@ -10,6 +10,7 @@ test.each([
   ["terra", "gpt-6.1-terra", "medium"],
   ["sol", "gpt-6.2-sol", "medium"],
   ["astra", "gpt-6.3-astra", "high"],
+  ["sonnet", "claude-sonnet-5-6", "medium"],
 ] as const)(
   "/%s switches to %s with %s thinking and reports model or auth errors",
   async (name, id, expectedThinkingLevel) => {

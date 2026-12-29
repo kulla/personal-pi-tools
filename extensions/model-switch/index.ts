@@ -6,6 +6,7 @@ export default function (pi: ExtensionAPI) {
     ["terra", "gpt-6.1-terra", "medium"],
     ["sol", "gpt-6.2-sol", "medium"],
     ["astra", "gpt-6.3-astra", "high"],
+    ["sonnet", "claude-sonnet-5-6", "medium"],
   ] as const) {
     const provider = "openai"
     const modelRef = `${provider}/${modelId}`
