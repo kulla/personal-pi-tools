@@ -16,4 +16,4 @@ for extension in "$ROOT_DIR"/extensions/*/index.ts; do
   EXTENSION_ARGS+=(-e "$extension")
 done
 
-nono run --allow "$ROOT_DIR" --profile pi -- pi --no-skills --no-extensions "${SKILL_ARGS[@]}" "${EXTENSION_ARGS[@]}" "$@"
+nono run --allow "$ROOT_DIR" --profile pi -- pi --no-skills --no-extensions -e npm:@nijaru/pi-subagents "${SKILL_ARGS[@]}" "${EXTENSION_ARGS[@]}" "$@"
