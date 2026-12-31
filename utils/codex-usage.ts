@@ -1,7 +1,15 @@
 // Codex endpoint and response mapping adapted from Samarth Saxena's pi-lean-usage.
-// See LICENSE in this directory.
+// See codex-usage.LICENSE in this directory.
 
-type UsageWindow = { label: string; usedPercent: number; resetsAt?: Date }
+import type { EventBus } from "@earendil-works/pi-coding-agent"
+
+export const codexProvider = "openai-codex"
+
+export function remainingPercent(usedPercent: number) {
+  return 100 - Math.min(100, Math.max(0, usedPercent))
+}
+
+type UsageWindow = { label: string; usedPercent: number; resetsAt?: Date; seconds?: number }
 export type UsageReport = { plan?: string; windows: UsageWindow[] }
 
 export class UsageError extends Error {}
@@ -26,9 +34,8 @@ function chatgptAccountId(token: string): string {
   throw new UsageError("Codex login has no account ID. Try /login again.")
 }
 
-async function getUsage(token: string): Promise<unknown> {
-  const accountId = chatgptAccountId(token)
-  const signal = AbortSignal.timeout(15_000)
+async function getUsage(token: string, accountId: string, timeoutMs: number): Promise<unknown> {
+  const signal = AbortSignal.timeout(timeoutMs)
   try {
     const response = await fetch("https://chatgpt.com/backend-api/wham/usage", {
       headers: {
@@ -61,8 +68,12 @@ function windowLabel(seconds: unknown, fallback: string): string {
   return `${Math.max(1, Math.round(seconds / 60))}m`
 }
 
-export async function codexUsage(token: string): Promise<UsageReport> {
-  const data = await getUsage(token)
+async function codexUsage(
+  token: string,
+  accountId: string,
+  timeoutMs: number,
+): Promise<UsageReport> {
+  const data = await getUsage(token, accountId, timeoutMs)
   if (!isRecord(data) || !isRecord(data.rate_limit))
     throw new UsageError("Unexpected usage response.")
 
@@ -80,8 +91,10 @@ export async function codexUsage(token: string): Promise<UsageReport> {
       continue
     }
     const date = typeof window.reset_at === "number" ? new Date(window.reset_at * 1000) : undefined
+    const seconds = window.limit_window_seconds
     windows.push({
-      label: windowLabel(window.limit_window_seconds, fallback),
+      label: windowLabel(seconds, fallback),
+      seconds: typeof seconds === "number" ? seconds : undefined,
       usedPercent: window.used_percent,
       resetsAt: date && !Number.isNaN(date.getTime()) ? date : undefined,
     })
@@ -92,4 +105,60 @@ export async function codexUsage(token: string): Promise<UsageReport> {
       ? data.plan_type
       : undefined
   return { plan, windows }
+}
+
+function createUsageReader() {
+  let pending: { token: string; result: ReturnType<typeof fetchReport> } | undefined
+  let latest: Awaited<ReturnType<typeof fetchReport>> | undefined
+  let lastAttempt = -Infinity
+
+  async function fetchReport(token: string, timeoutMs: number) {
+    const startedAt = Date.now()
+    const accountId = chatgptAccountId(token)
+    const report = await codexUsage(token, accountId, timeoutMs)
+    return { token, accountId, startedAt, report, at: Date.now() }
+  }
+
+  async function read(token: string, timeoutMs = 15_000): ReturnType<typeof fetchReport> {
+    if (pending?.token === token) return pending.result
+    if (pending) {
+      await pending.result.catch(() => undefined)
+      return read(token, timeoutMs)
+    }
+    lastAttempt = Date.now()
+    latest = undefined
+    const result = fetchReport(token, timeoutMs)
+    pending = { token, result }
+    try {
+      latest = await result
+      return latest
+    } finally {
+      pending = undefined
+    }
+  }
+
+  async function sample(token: string, intervalMs: number) {
+    if (pending?.token === token) return pending.result
+    if (pending || Date.now() - lastAttempt < intervalMs) {
+      return latest?.token === token ? latest : undefined
+    }
+    return read(token, 3_000)
+  }
+
+  return { read, sample }
+}
+
+// Pi loads each extension separately, so share the reader on its session event bus
+// rather than relying on a module singleton. Either extension can load first or alone.
+export function getCodexUsageReader(events: EventBus) {
+  const channel = "pi-tools:codex-usage-reader"
+  const request: { reader?: ReturnType<typeof createUsageReader> } = {}
+  events.emit(channel, request)
+  if (request.reader) return request.reader
+
+  const reader = createUsageReader()
+  events.on(channel, (value) => {
+    if (isRecord(value)) value.reader = reader
+  })
+  return reader
 }

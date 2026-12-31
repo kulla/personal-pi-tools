@@ -1,8 +1,13 @@
 import { type ExtensionAPI, readStoredCredential } from "@earendil-works/pi-coding-agent"
 
-import { type UsageReport, UsageError, codexUsage } from "./providers.ts"
+import {
+  type UsageReport,
+  UsageError,
+  codexProvider as provider,
+  getCodexUsageReader,
+  remainingPercent,
+} from "../../utils/codex-usage.ts"
 
-const provider = "openai-codex"
 const resetFormat = new Intl.DateTimeFormat(undefined, {
   month: "short",
   day: "numeric",
@@ -14,7 +19,7 @@ function formatReport(report: UsageReport): string {
   return [
     report.plan ? `ChatGPT Codex (${report.plan})` : "ChatGPT Codex",
     ...report.windows.map(({ label, usedPercent, resetsAt }) => {
-      const remaining = Math.round(100 - Math.min(100, Math.max(0, usedPercent)))
+      const remaining = Math.round(remainingPercent(usedPercent))
       const reset = resetsAt ? ` (resets ${resetFormat.format(resetsAt)})` : ""
       return `  ${label}: ${remaining}% left${reset}`
     }),
@@ -22,6 +27,7 @@ function formatReport(report: UsageReport): string {
 }
 
 export default function (pi: ExtensionAPI) {
+  const usage = getCodexUsageReader(pi.events)
   pi.registerCommand("usage", {
     description: "Show remaining ChatGPT Codex quota",
     handler: async (args, ctx) => {
@@ -43,7 +49,8 @@ export default function (pi: ExtensionAPI) {
       }
 
       try {
-        ctx.ui.notify(formatReport(await codexUsage(token)), "info")
+        const { report } = await usage.read(token)
+        ctx.ui.notify(formatReport(report), "info")
       } catch (error) {
         const message = error instanceof UsageError ? error.message : "Could not read usage."
         ctx.ui.notify(`ChatGPT Codex: ${message}`, "warning")

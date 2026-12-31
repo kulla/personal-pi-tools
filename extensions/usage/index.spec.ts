@@ -3,7 +3,11 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
-import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent"
+import {
+  type ExtensionAPI,
+  type ExtensionCommandContext,
+  createEventBus,
+} from "@earendil-works/pi-coding-agent"
 
 import usage from "./index.ts"
 
@@ -34,10 +38,11 @@ async function runUsage(credentials: Record<string, unknown>, args = "") {
   writeFileSync(join(agentDir, "auth.json"), JSON.stringify(credentials))
   const commands = new Map<string, Parameters<ExtensionAPI["registerCommand"]>[1]>()
   usage({
+    events: createEventBus(),
     registerCommand(name, command) {
       commands.set(name, command)
     },
-  } as ExtensionAPI)
+  } satisfies Pick<ExtensionAPI, "events" | "registerCommand"> as unknown as ExtensionAPI)
   expect([...commands.keys()]).toEqual(["usage"])
 
   const notifications: [string, string][] = []

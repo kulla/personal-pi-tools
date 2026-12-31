@@ -22,6 +22,10 @@ Switches to `openai-codex/gpt-6-luna` or `openai-codex/gpt-6.1-sol` while preser
 
 Shows remaining ChatGPT Codex quota and reset times.
 
+### Codex quota checkpoint
+
+[Opt-in checkpoint](extensions/codex-quota/README.md) for interactive Codex runs.
+
 ### /commit
 
 Generates a conventional commit message from the current pi session and git diff, opens it in an editor for review, then stages all changes and commits with the accepted message.
@@ -74,4 +78,4 @@ Writes unit, integration, and end-to-end tests that verify observable behavior r
   - [Minimize Reader Load](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-minimize-reader-load/SKILL.md)
 - `/skill:typescript-best-practices`: [cursor/plugins](https://github.com/cursor/plugins/blob/main/pstack/skills/typescript-best-practices/SKILL.md) — MIT
 - `/skill:writing-tests` (Test Behavior, Not Implementation): [cursor/plugins](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-test-behavior-not-implementation/SKILL.md) — MIT
-- `/usage`: Adapted from [pi-lean-usage](https://github.com/awesamarth/pi-lean-usage) by Samarth Saxena — MIT
+- Codex quota fetching (`/usage` and checkpoint): Adapted from [pi-lean-usage](https://github.com/awesamarth/pi-lean-usage) by Samarth Saxena — MIT
